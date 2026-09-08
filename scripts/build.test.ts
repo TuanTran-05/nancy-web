@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { buildStaticSite } from './build.mjs';
+import { buildStaticSite, createTelemetryConfigFromEnvironment } from './build.mjs';
 import { createStaticManifest } from './static-manifest.mjs';
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
@@ -22,6 +22,40 @@ async function fixture(callback: (root: string) => Promise<void>) {
 }
 
 describe('copy-only static build', () => {
+  it('renders a validated public telemetry configuration with restrictive mode', async () => {
+    await fixture(async (root) => {
+      const sourceDir = join(root, 'site');
+      const outputDir = join(root, 'dist');
+      await mkdir(sourceDir);
+      await writeFile(join(sourceDir, 'index.html'), 'hello\n');
+
+      await buildStaticSite({
+        sourceDir,
+        outputDir,
+        telemetryConfig: {
+          enabled: true,
+          ingestUrl: 'https://man.thienuy.edu.vn/api/v1/ingest/browser',
+          projectKey: 'thienuy-public',
+          release: '0123456789abcdef0123456789abcdef01234567',
+        },
+      });
+
+      const generated = await readFile(join(outputDir, 'telemetry-config.js'), 'utf8');
+      expect(generated).toContain('THIENUY_TELEMETRY_CONFIG');
+      expect(generated).toContain('thienuy-public');
+      expect((await stat(join(outputDir, 'telemetry-config.js'))).mode & 0o777).toBe(0o644);
+    });
+  });
+
+  it('rejects missing or malformed production telemetry inputs before creating a destination', async () => {
+    expect(() => createTelemetryConfigFromEnvironment({})).toThrow(/telemetry ingest URL/i);
+    expect(() => createTelemetryConfigFromEnvironment({
+      THIENUY_TELEMETRY_INGEST_URL: 'http://man.thienuy.edu.vn/api/v1/ingest/browser',
+      THIENUY_TELEMETRY_PROJECT_KEY: 'thienuy-public',
+      THIENUY_RELEASE_SHA: 'not-a-release',
+    })).toThrow(/telemetry ingest URL|release/i);
+  });
+
   it('copies bytes and filesystem modes into a new destination', async () => {
     await fixture(async (root) => {
       const sourceDir = join(root, 'site');

@@ -2,10 +2,12 @@ import { constants } from 'node:fs';
 import { lstat, open, readdir, realpath } from 'node:fs/promises';
 import { dirname, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { parseTelemetryConfigText } from './static-manifest.mjs';
 
 const CANONICAL_ORIGIN = 'https://thienuy.edu.vn';
 const NO_FOLLOW = constants.O_NOFOLLOW;
 const REFERENCE_EXTENSIONS = new Set(['.html', '.css', '.js', '.mjs']);
+const GENERATED_TELEMETRY_CONFIG = 'telemetry-config.js';
 
 function extension(path) {
   const dot = path.lastIndexOf('.');
@@ -184,6 +186,19 @@ function validateCanonicalAndSeo(path, content, issues) {
   }
 }
 
+function validateTelemetryConfig(files, issues, required) {
+  const config = files.get(GENERATED_TELEMETRY_CONFIG);
+  if (!config) {
+    if (required) issue(issues, 'TELEMETRY_CONFIG_MISSING', GENERATED_TELEMETRY_CONFIG, 'generated telemetry configuration is required in a release tree');
+    return;
+  }
+  try {
+    parseTelemetryConfigText(config.content);
+  } catch (error) {
+    issue(issues, 'TELEMETRY_CONFIG_INVALID', GENERATED_TELEMETRY_CONFIG, error.message);
+  }
+}
+
 function validateRobotsAndSitemap(files, issues) {
   const robots = files.get('robots.txt')?.content;
   const sitemapDirectives = robots
@@ -207,7 +222,7 @@ function validateRobotsAndSitemap(files, issues) {
   }
 }
 
-export async function checkStaticSite(rootPath) {
+export async function checkStaticSite(rootPath, { requireTelemetryConfig = false } = {}) {
   const issues = [];
   const tree = await collectFiles(rootPath, issues);
   const files = new Map();
@@ -218,6 +233,7 @@ export async function checkStaticSite(rootPath) {
       issue(issues, 'NODE_READ_UNSAFE', path, error.message);
     }
   }
+  validateTelemetryConfig(files, issues, requireTelemetryConfig);
 
   const html = new Map([...files].filter(([path]) => extension(path) === '.html'));
   const ids = new Map();
@@ -254,6 +270,7 @@ export async function checkStaticSite(rootPath) {
       }
       const target = localTarget(path, parts.path);
       if (parts.path && !files.has(target)) {
+        if (target === GENERATED_TELEMETRY_CONFIG) continue;
         if (lowerPath.has(target.toLowerCase())) issue(issues, 'LOCAL_REFERENCE_CASE_MISMATCH', path, `${value} should be ${lowerPath.get(target.toLowerCase())}`);
         else issue(issues, 'LOCAL_REFERENCE_MISSING', path, `missing local resource: ${value}`);
         continue;
@@ -270,7 +287,7 @@ export async function checkStaticSite(rootPath) {
 
 async function main() {
   const root = process.argv[2] ?? 'dist';
-  const result = await checkStaticSite(root);
+  const result = await checkStaticSite(root, { requireTelemetryConfig: true });
   if (result.valid) {
     process.stdout.write(`Static site integrity passed: ${root}\n`);
     return;

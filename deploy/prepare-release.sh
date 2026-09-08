@@ -12,6 +12,15 @@ require_full_sha() {
   [[ "$1" =~ ^[0-9a-f]{40}$ ]] || die 'release ID must be a 40-character lowercase Git SHA'
 }
 
+require_telemetry_inputs() {
+  [[ "${THIENUY_TELEMETRY_INGEST_URL:-}" =~ ^https://[^/[:space:]]+/api/v1/ingest/browser$ ]] \
+    || die 'THIENUY_TELEMETRY_INGEST_URL must be an HTTPS browser ingest endpoint'
+  [[ "${THIENUY_TELEMETRY_PROJECT_KEY:-}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{2,127}$ ]] \
+    || die 'THIENUY_TELEMETRY_PROJECT_KEY is missing or invalid'
+  [[ "${THIENUY_RELEASE_SHA:-}" =~ ^[0-9a-fA-F]{40}$ ]] \
+    || die 'THIENUY_RELEASE_SHA is missing or invalid'
+}
+
 ensure_directory() {
   local path=$1
   if [[ -L "$path" ]]; then
@@ -52,6 +61,8 @@ fi
 release_id=$1
 dist_argument=$2
 require_full_sha "$release_id"
+require_telemetry_inputs
+[[ "${THIENUY_RELEASE_SHA,,}" == "$release_id" ]] || die 'THIENUY_RELEASE_SHA must match the release ID'
 
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 repo_root=${THIENUY_REPO_ROOT:-$(cd -- "$script_dir/.." && pwd -P)}

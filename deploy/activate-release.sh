@@ -12,6 +12,15 @@ require_full_sha() {
   [[ "$1" =~ ^[0-9a-f]{40}$ ]] || die 'release ID must be a 40-character lowercase Git SHA'
 }
 
+require_telemetry_inputs() {
+  [[ "${THIENUY_TELEMETRY_INGEST_URL:-}" =~ ^https://[^/[:space:]]+/api/v1/ingest/browser$ ]] \
+    || die 'THIENUY_TELEMETRY_INGEST_URL must be an HTTPS browser ingest endpoint'
+  [[ "${THIENUY_TELEMETRY_PROJECT_KEY:-}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{2,127}$ ]] \
+    || die 'THIENUY_TELEMETRY_PROJECT_KEY is missing or invalid'
+  [[ "${THIENUY_RELEASE_SHA:-}" =~ ^[0-9a-fA-F]{40}$ ]] \
+    || die 'THIENUY_RELEASE_SHA is missing or invalid'
+}
+
 require_real_directory() {
   local path=$1
   [[ ! -L "$path" && -d "$path" ]] || die "non-symlink directory required: $path"
@@ -45,6 +54,8 @@ fi
 
 release_id=$1
 require_full_sha "$release_id"
+require_telemetry_inputs
+[[ "${THIENUY_RELEASE_SHA,,}" == "$release_id" ]] || die 'THIENUY_RELEASE_SHA must match the release ID'
 
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 repo_root=${THIENUY_REPO_ROOT:-$(cd -- "$script_dir/.." && pwd -P)}
@@ -119,6 +130,10 @@ node "$static_manifest_tool" "$release_dir" > "$actual_manifest" \
   || die 'release tree is not a safe regular-file payload'
 cmp --silent "$expected_manifest" "$actual_manifest" \
   || die 'release tree does not match the committed payload manifest'
+
+TELEMETRY_MANIFEST_TOOL="$static_manifest_tool" TELEMETRY_RELEASE_DIR="$release_dir" node --input-type=module -e '
+  import(process.env.TELEMETRY_MANIFEST_TOOL).then(({ validateGeneratedTelemetryConfigFile }) => validateGeneratedTelemetryConfigFile(process.env.TELEMETRY_RELEASE_DIR))
+' || die 'release telemetry configuration is missing or invalid'
 
 "$nginx_bin" -t || die 'nginx configuration preflight failed; current was not changed'
 

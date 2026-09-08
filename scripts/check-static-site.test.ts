@@ -211,4 +211,33 @@ describe('static site integrity check', () => {
       ]));
     });
   });
+
+  it('requires and validates the generated public telemetry configuration for a release tree', async () => {
+    await fixture(async (root) => {
+      await writeValidMetadata(root);
+      await writeFile(join(root, 'index.html'), page(
+        '<script src="telemetry-config.js"></script>',
+        '<meta name="description" content="fixture"><meta name="viewport" content="width=device-width"><link rel="canonical" href="https://thienuy.edu.vn/">',
+      ));
+
+      await expect(checkStaticSite(root, { requireTelemetryConfig: true })).resolves.toMatchObject({
+        valid: false,
+        issues: expect.arrayContaining([
+          expect.objectContaining({ code: 'TELEMETRY_CONFIG_MISSING' }),
+        ]),
+      });
+
+      await writeFile(join(root, 'telemetry-config.js'), [
+        'window.THIENUY_TELEMETRY_CONFIG = Object.freeze({',
+        '  "enabled": true,',
+        '  "ingestUrl": "https://man.thienuy.edu.vn/api/v1/ingest/browser",',
+        '  "projectKey": "thienuy-public",',
+        '  "release": "0123456789abcdef0123456789abcdef01234567"',
+        '});',
+        '',
+      ].join('\n'));
+
+      await expect(checkStaticSite(root, { requireTelemetryConfig: true })).resolves.toEqual({ valid: true, issues: [] });
+    });
+  });
 });

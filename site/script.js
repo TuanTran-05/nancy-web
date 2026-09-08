@@ -460,7 +460,13 @@
               "success",
             );
           })
-          .catch(function () {
+          .catch(function (error) {
+            if (window.ThienUyTelemetry && typeof window.ThienUyTelemetry.capture === "function") {
+              window.ThienUyTelemetry.capture(error, {
+                code: "REGISTRATION_SUBMIT_FAILED",
+                route: window.location.pathname,
+              });
+            }
             setStatus(
               "Chưa gửi được đăng ký. Phụ huynh vui lòng thử lại hoặc gọi 0866 169 569.",
               "error",
@@ -497,6 +503,12 @@
             try {
               data = JSON.parse(body);
             } catch (err) {
+              if (window.ThienUyTelemetry && typeof window.ThienUyTelemetry.capture === "function") {
+                window.ThienUyTelemetry.capture(err, {
+                  code: "REGISTRATION_RESPONSE_PARSE_FAILED",
+                  route: window.location.pathname,
+                });
+              }
               throw new Error("Endpoint trả về nội dung không hợp lệ");
             }
 
@@ -511,7 +523,13 @@
             );
           });
         })
-        .catch(function () {
+        .catch(function (error) {
+          if (window.ThienUyTelemetry && typeof window.ThienUyTelemetry.capture === "function") {
+            window.ThienUyTelemetry.capture(error, {
+              code: "REGISTRATION_SUBMIT_FAILED",
+              route: window.location.pathname,
+            });
+          }
           setStatus(
             "Chưa gửi được đăng ký. Phụ huynh vui lòng thử lại hoặc gọi 0866 169 569.",
             "error",
