@@ -29,7 +29,7 @@ const seedPath = fileURLToPath(
 const manifestPath = fileURLToPath(
   new URL('../docs/baselines/2026-08-29-production-payload-manifest.json', import.meta.url),
 );
-const testedSourceSha = '443a52e53d4be4aa69a7dfaa37b5af147d8d60ff';
+const testedSourceSha = 'b5b1382b2b64d7dee9a4532facced5032d3cd049';
 const seedAlias = 'website-production-seed';
 const candidateAlias = 'website-candidate';
 const platformImporterPath = process.env.EDUTRACK_PLATFORM_ROOT
@@ -52,7 +52,7 @@ describe('canonical website candidate', () => {
     expect(candidate).toMatchObject({
       schemaVersion: 1,
       sourceGitSha: testedSourceSha,
-      sourceTreeSha: '627bf6f1fb1e67abf49d03627375073096689cf1',
+      sourceTreeSha: 'd982e38e962ba82fbff062d3fa0533dbec0f3715',
       nodeVersion: process.version,
       packageLockSha256: digest(await readFile(`${repositoryRoot}/package-lock.json`)),
       releaseManifestSha256: digest(await readFile(manifestPath)),
@@ -130,7 +130,7 @@ describe('canonical website candidate', () => {
       bytesSha256: digest(seedBytes),
       entryCount: manifest.entry_count,
     });
-    expect(exported.payload.entries).toHaveLength(seed.entry_count + 1);
+    expect(exported.payload.entries).toHaveLength(manifest.entry_count);
     expect(exported.payload.entries.every((entry: any) => entry.targetRepository === 'thienuy-website')).toBe(true);
     expect(exported.payload.entries.every((entry: any) => /^[0-9a-f]{40}$/.test(entry.replacementSha))).toBe(true);
     expect(JSON.stringify(exported)).not.toMatch(/sourcePath|\/srv\/|\/etc\/|\/var\/|secret|password|token|private|evidence|data/i);
