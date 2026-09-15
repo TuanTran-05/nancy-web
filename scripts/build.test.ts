@@ -4,7 +4,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { buildStaticSite, createTelemetryConfigFromEnvironment } from './build.mjs';
-import { createStaticManifest } from './static-manifest.mjs';
+import { createStaticManifest, parseTelemetryConfigText } from './static-manifest.mjs';
+import { productionTelemetryEnv } from '../tests/fixtures/productionTelemetryEnv.js';
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 const currentPayloadManifest = new URL(
@@ -44,6 +45,25 @@ describe('copy-only static build', () => {
       expect(generated).toContain('THIENUY_TELEMETRY_CONFIG');
       expect(generated).toContain('thienuy-public');
       expect((await stat(join(outputDir, 'telemetry-config.js'))).mode & 0o777).toBe(0o644);
+      const parsed = parseTelemetryConfigText(generated);
+      expect(parsed).toEqual({
+        enabled: true,
+        ingestUrl: 'https://man.thienuy.edu.vn/api/v1/ingest/browser',
+        projectKey: 'thienuy-public',
+        release: '0123456789abcdef0123456789abcdef01234567',
+      });
+    });
+  });
+
+  it('creates a telemetry config from the shared fixture environment', () => {
+    const sha = '0123456789abcdef0123456789abcdef01234567';
+    const env = productionTelemetryEnv(sha);
+    const config = createTelemetryConfigFromEnvironment(env);
+    expect(config).toEqual({
+      enabled: true,
+      ingestUrl: 'https://man.thienuy.edu.vn/api/v1/ingest/browser',
+      projectKey: 'thienuy-public',
+      release: sha,
     });
   });
 

@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { once } from 'node:events';
 import { describe, expect, it } from 'vitest';
+import { productionTelemetryEnv } from '../tests/fixtures/productionTelemetryEnv.js';
 
 const execFileAsync = promisify(execFile);
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
@@ -75,6 +76,7 @@ async function prepare(root: string, repo: string, sha: string, dist: string) {
   return command(prepareScript, [sha, dist], {
     THIENUY_REPO_ROOT: repo,
     THIENUY_RELEASE_ROOT: join(root, 'runtime'),
+    ...productionTelemetryEnv(sha),
   });
 }
 
@@ -181,6 +183,7 @@ describe('immutable release assets', () => {
         THIENUY_RELEASE_ROOT: runtime,
         THIENUY_NGINX_BIN: nginx,
         THIENUY_SYSTEMCTL_BIN: systemctl,
+        ...productionTelemetryEnv(sha),
       };
 
       const preflight = await command(activateScript, [sha], { ...env, MOCK_NGINX_TEST_EXIT: '1' });
@@ -212,6 +215,7 @@ describe('immutable release assets', () => {
           THIENUY_RELEASE_ROOT: runtime,
           THIENUY_NGINX_BIN: nginx,
           THIENUY_SYSTEMCTL_BIN: systemctl,
+          ...productionTelemetryEnv(sha),
         });
 
         expect(result.code).not.toBe(0);
@@ -241,6 +245,7 @@ describe('immutable release assets', () => {
         THIENUY_RELEASE_ROOT: runtime,
         THIENUY_NGINX_BIN: nginx,
         THIENUY_SYSTEMCTL_BIN: systemctl,
+        ...productionTelemetryEnv(sha),
       });
 
       expect(result.code).not.toBe(0);

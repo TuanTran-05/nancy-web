@@ -8,6 +8,18 @@ const telemetrySource = await readFile(
   "utf8",
 );
 
+const fixtureConfig = await readFile(
+  new URL("./fixtures/telemetry-config.js", import.meta.url),
+  "utf8",
+);
+
+test("shared telemetry-config.js fixture contains the approved public values", () => {
+  assert.match(fixtureConfig, /THIENUY_TELEMETRY_CONFIG/);
+  assert.match(fixtureConfig, /thienuy-public/);
+  assert.match(fixtureConfig, /https:\/\/man\.thienuy\.edu\.vn\/api\/v1\/ingest\/browser/);
+  assert.match(fixtureConfig, /0123456789abcdef0123456789abcdef01234567/);
+});
+
 function bootWebsiteWithTelemetry() {
   const listeners = new Map();
   const fetchCalls = [];
