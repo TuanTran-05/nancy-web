@@ -56,12 +56,14 @@ function buildTempNginxConfig(vhostText, opts) {
 
   const lastBrace = block.lastIndexOf('}');
   if (lastBrace === -1) throw new Error('Malformed server block');
-  block =
-    `${block.slice(0, lastBrace)}\n` +
-    `    location = /knowledge.html {\n` +
-    `        return 301 /tin-tuc/kien-thuc/;\n` +
-    `    }\n` +
-    `}\n`;
+  if (!/location\s*=\s*\/knowledge\.html\b/.test(block)) {
+    block =
+      `${block.slice(0, lastBrace)}\n` +
+      `    location = /knowledge.html {\n` +
+      `        return 301 /tin-tuc/kien-thuc/;\n` +
+      `    }\n` +
+      `}\n`;
+  }
 
   return (
     `worker_processes 1;\n` +
