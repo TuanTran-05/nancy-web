@@ -8,6 +8,24 @@ const CANONICAL_ORIGIN = 'https://thienuy.edu.vn';
 const NO_FOLLOW = constants.O_NOFOLLOW;
 const REFERENCE_EXTENSIONS = new Set(['.html', '.css', '.js', '.mjs']);
 const GENERATED_TELEMETRY_CONFIG = 'telemetry-config.js';
+const TEMPLATE_PREFIX = '_templates/';
+const ALLOWED_NEWS_PREFIXES = ['tin-tuc/', 'media/', '_assets/'];
+const ALLOWED_NEWS_EXACT_TARGETS = new Set(['tin-tuc', 'sitemap-posts.xml', 'rss.xml']);
+const ALLOWED_ROBOTS_SITEMAPS = new Set([
+  `${CANONICAL_ORIGIN}/sitemap.xml`,
+  `${CANONICAL_ORIGIN}/sitemap-posts.xml`,
+]);
+
+function isTemplatePath(path) {
+  return path.startsWith(TEMPLATE_PREFIX);
+}
+
+function isVirtualNewsTarget(target) {
+  return (
+    ALLOWED_NEWS_EXACT_TARGETS.has(target) ||
+    ALLOWED_NEWS_PREFIXES.some((prefix) => target.startsWith(prefix))
+  );
+}
 
 function extension(path) {
   const dot = path.lastIndexOf('.');
@@ -204,8 +222,13 @@ function validateRobotsAndSitemap(files, issues) {
   const sitemapDirectives = robots
     ? robots.split(/\r?\n/).filter((line) => /^\s*sitemap\s*:/i.test(line))
     : [];
-  if (sitemapDirectives.length !== 1 || !/^\s*sitemap\s*:\s*https:\/\/thienuy\.edu\.vn\/sitemap\.xml\s*$/i.test(sitemapDirectives[0] ?? '')) {
-    issue(issues, 'ROBOTS_SITEMAP_INVALID', 'robots.txt', 'robots.txt must publish the HTTPS canonical sitemap');
+  const sitemapUrls = sitemapDirectives.map((line) => line.replace(/^\s*sitemap\s*:/i, '').trim().toLowerCase());
+  const uniqueUrls = new Set(sitemapUrls);
+  const hasAllCanonicalSitemaps = [...ALLOWED_ROBOTS_SITEMAPS].every((url) => uniqueUrls.has(url));
+  const allAllowed = sitemapUrls.every((url) => ALLOWED_ROBOTS_SITEMAPS.has(url));
+  const exactTwo = sitemapUrls.length === ALLOWED_ROBOTS_SITEMAPS.size && uniqueUrls.size === ALLOWED_ROBOTS_SITEMAPS.size;
+  if (!hasAllCanonicalSitemaps || !allAllowed || !exactTwo) {
+    issue(issues, 'ROBOTS_SITEMAP_INVALID', 'robots.txt', 'robots.txt must publish both HTTPS canonical sitemaps');
   }
   const sitemap = files.get('sitemap.xml')?.content;
   if (!sitemap) {
@@ -235,7 +258,7 @@ export async function checkStaticSite(rootPath, { requireTelemetryConfig = false
   }
   validateTelemetryConfig(files, issues, requireTelemetryConfig);
 
-  const html = new Map([...files].filter(([path]) => extension(path) === '.html'));
+  const html = new Map([...files].filter(([path]) => extension(path) === '.html' && !isTemplatePath(path)));
   const ids = new Map();
   for (const [path, file] of html) {
     const pageIds = new Set();
@@ -249,6 +272,7 @@ export async function checkStaticSite(rootPath, { requireTelemetryConfig = false
 
   const lowerPath = new Map([...files.keys()].map((path) => [path.toLowerCase(), path]));
   for (const [path, file] of files) {
+    if (isTemplatePath(path)) continue;
     let references = [];
     if (extension(path) === '.html') references = referencesInHtml(file.content);
     if (extension(path) === '.css') references = referencesInCss(file.content);
@@ -270,7 +294,7 @@ export async function checkStaticSite(rootPath, { requireTelemetryConfig = false
       }
       const target = localTarget(path, parts.path);
       if (parts.path && !files.has(target)) {
-        if (target === GENERATED_TELEMETRY_CONFIG) continue;
+        if (target === GENERATED_TELEMETRY_CONFIG || isVirtualNewsTarget(target)) continue;
         if (lowerPath.has(target.toLowerCase())) issue(issues, 'LOCAL_REFERENCE_CASE_MISMATCH', path, `${value} should be ${lowerPath.get(target.toLowerCase())}`);
         else issue(issues, 'LOCAL_REFERENCE_MISSING', path, `missing local resource: ${value}`);
         continue;

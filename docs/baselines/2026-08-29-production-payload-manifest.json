@@ -1,6 +1,46 @@
 {
-  "entry_count": 126,
+  "entry_count": 134,
   "entries": [
+    {
+      "path": "_templates/404.html",
+      "bytes": 2162,
+      "sha256": "ca50b5a669265972fb7d00486bae9a216b6c305c04fc7b3a72ff57b553105d95"
+    },
+    {
+      "path": "_templates/410.html",
+      "bytes": 2178,
+      "sha256": "4fdae6ac57c6389fd9a2792702d7910786294dd2374f075608ecdca7ad05eed4"
+    },
+    {
+      "path": "_templates/assets/news.css",
+      "bytes": 19314,
+      "sha256": "689b594b51308b5da52be10bc371f61f97409cbb186664027d54490d29192de3"
+    },
+    {
+      "path": "_templates/assets/news.js",
+      "bytes": 2211,
+      "sha256": "dca865fef0f56da50192988702ca445eecb193537399da3654dda19a5f887120"
+    },
+    {
+      "path": "_templates/card.html",
+      "bytes": 469,
+      "sha256": "664923c3d83d905d2e4f70829af6298edcbc43f348eb54cda218a5030ba964bb"
+    },
+    {
+      "path": "_templates/latest-fragment.html",
+      "bytes": 51,
+      "sha256": "2a0b594fca3a53b8e2a07682df743051bf6d793262136fb9c8fbe894a41db89c"
+    },
+    {
+      "path": "_templates/list.html",
+      "bytes": 5172,
+      "sha256": "4b6455774f52c4ba8fbc815290b8b74570b8eb691ef401859b2926de4454756b"
+    },
+    {
+      "path": "_templates/post.html",
+      "bytes": 6873,
+      "sha256": "6871564edfe6299de58844d6c1b19fc96909fccae75b027c8508b16dfb32478a"
+    },
     {
       "path": "about.html",
       "bytes": 31240,
@@ -568,8 +608,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 44272,
-      "sha256": "2f257d24445e9bc9768682ea1335d4f95c5f39f90dbf3383f440fc2995a15817"
+      "bytes": 44985,
+      "sha256": "e4d88f0878e4156ce7c1eae77684f07618bf7d191493801cf363715ca6125fb7"
     },
     {
       "path": "knowledge.html",
@@ -603,8 +643,8 @@
     },
     {
       "path": "robots.txt",
-      "bytes": 68,
-      "sha256": "fe0dee3320423c417a8c1e940e2e51fc14272500708ddf6dfa8657fd9c5edfbc"
+      "bytes": 118,
+      "sha256": "604c36c26332ec76875236f3059469251ef663346d1cc9fc9ad58ceeca8389d2"
     },
     {
       "path": "script.js",

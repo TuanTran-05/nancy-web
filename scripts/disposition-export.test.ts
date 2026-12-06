@@ -29,7 +29,7 @@ const seedPath = fileURLToPath(
 const manifestPath = fileURLToPath(
   new URL('../docs/baselines/2026-08-29-production-payload-manifest.json', import.meta.url),
 );
-const testedSourceSha = 'b5b1382b2b64d7dee9a4532facced5032d3cd049';
+const testedSourceSha = '42befdcc5577485872ff5042bc1d330f007dbf9a';
 const seedAlias = 'website-production-seed';
 const candidateAlias = 'website-candidate';
 const platformImporterPath = process.env.EDUTRACK_PLATFORM_ROOT
@@ -52,7 +52,7 @@ describe('canonical website candidate', () => {
     expect(candidate).toMatchObject({
       schemaVersion: 1,
       sourceGitSha: testedSourceSha,
-      sourceTreeSha: 'd982e38e962ba82fbff062d3fa0533dbec0f3715',
+      sourceTreeSha: 'a3261c5a62fede21d78d12b3d7de1cf18fc2e8de',
       nodeVersion: process.version,
       packageLockSha256: digest(await readFile(`${repositoryRoot}/package-lock.json`)),
       releaseManifestSha256: digest(await readFile(manifestPath)),
@@ -143,9 +143,17 @@ describe('canonical website candidate', () => {
     expect(exportedSeedEntries).toHaveLength(seed.entry_count);
     const changed = exportedSeedEntries.filter((entry: any) => entry.disposition === 'superseded');
     expect(changed.length).toBeGreaterThan(0);
-    expect(exported.payload.entries.find((entry: any) => entry.sourceAlias === candidateAlias)).toMatchObject({
+    const gasTargetIdentity = targetIdentitySha256(
+      'google-apps-script.gs',
+      manifest.entries.find((entry: any) => entry.path === 'google-apps-script.gs').sha256,
+    );
+    expect(
+      exported.payload.entries.find(
+        (entry: any) => entry.sourceAlias === candidateAlias && entry.targetIdentitySha256 === gasTargetIdentity,
+      ),
+    ).toMatchObject({
       disposition: 'generated',
-      targetIdentitySha256: targetIdentitySha256('google-apps-script.gs', manifest.entries.find((entry: any) => entry.path === 'google-apps-script.gs').sha256),
+      targetIdentitySha256: gasTargetIdentity,
     });
   });
 
