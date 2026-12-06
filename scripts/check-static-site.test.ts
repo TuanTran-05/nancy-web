@@ -240,4 +240,72 @@ describe('static site integrity check', () => {
       await expect(checkStaticSite(root, { requireTelemetryConfig: true })).resolves.toEqual({ valid: true, issues: [] });
     });
   });
+
+  it('allows canonical sitemap and sitemap-posts directives in robots.txt', async () => {
+    await fixture(async (root) => {
+      await writeFile(join(root, 'index.html'), page('<main id="main"></main>', '<meta name="description" content="fixture"><meta name="viewport" content="width=device-width"><link rel="canonical" href="https://thienuy.edu.vn/">'));
+      await writeFile(join(root, 'robots.txt'), [
+        'User-agent: *',
+        'Allow: /',
+        'Sitemap: https://thienuy.edu.vn/sitemap.xml',
+        'Sitemap: https://thienuy.edu.vn/sitemap-posts.xml',
+      ].join('\n'));
+      await writeFile(join(root, 'sitemap.xml'), '<?xml version="1.0"?><urlset><url><loc>https://thienuy.edu.vn/</loc></url></urlset>');
+
+      await expect(checkStaticSite(root)).resolves.toEqual({ valid: true, issues: [] });
+    });
+  });
+
+  it('rejects duplicate sitemap-posts directives in robots.txt', async () => {
+    await fixture(async (root) => {
+      await writeFile(join(root, 'index.html'), page('<main id="main"></main>', '<meta name="description" content="fixture"><meta name="viewport" content="width=device-width"><link rel="canonical" href="https://thienuy.edu.vn/">'));
+      await writeFile(join(root, 'robots.txt'), [
+        'User-agent: *',
+        'Sitemap: https://thienuy.edu.vn/sitemap.xml',
+        'Sitemap: https://thienuy.edu.vn/sitemap-posts.xml',
+        'Sitemap: https://thienuy.edu.vn/sitemap-posts.xml',
+      ].join('\n'));
+      await writeFile(join(root, 'sitemap.xml'), '<?xml version="1.0"?><urlset><url><loc>https://thienuy.edu.vn/</loc></url></urlset>');
+
+      const result = await checkStaticSite(root);
+
+      expect(result.issues).toEqual(expect.arrayContaining([
+        expect.objectContaining({ code: 'ROBOTS_SITEMAP_INVALID' }),
+      ]));
+    });
+  });
+
+  it('skips _templates/** during HTML and local reference validation', async () => {
+    await fixture(async (root) => {
+      await writeValidMetadata(root);
+      await writeFile(join(root, 'index.html'), page('<main id="main"></main>', '<meta name="description" content="fixture"><meta name="viewport" content="width=device-width"><link rel="canonical" href="https://thienuy.edu.vn/">'));
+      await mkdir(join(root, '_templates', 'assets'), { recursive: true });
+      await writeFile(join(root, '_templates', 'post.html'), '<!doctype html><html lang="vi"><head><link rel="canonical" href="{{canonical}}"><link rel="stylesheet" href="{{cssUrl}}"></head><body><h1>{{title}}</h1><script src="{{jsUrl}}"></script></body></html>');
+      await writeFile(join(root, '_templates', 'assets', 'news.css'), 'body { color: #111; }');
+
+      await expect(checkStaticSite(root)).resolves.toEqual({ valid: true, issues: [] });
+    });
+  });
+
+  it('allows news-tree virtual targets while still failing missing non-news local paths', async () => {
+    await fixture(async (root) => {
+      await writeValidMetadata(root);
+      await writeFile(join(root, 'index.html'), page(`
+        <a href="/tin-tuc/">Tin tức</a>
+        <a href="/tin-tuc/hoat-dong/">Hoạt động</a>
+        <img src="/media/2026/photo.webp" alt="Ảnh">
+        <link rel="stylesheet" href="/_assets/news-123.css">
+        <a href="/sitemap-posts.xml">Sitemap bài viết</a>
+        <a href="/rss.xml">RSS</a>
+      `, '<meta name="description" content="fixture"><meta name="viewport" content="width=device-width"><link rel="canonical" href="https://thienuy.edu.vn/">'));
+
+      await expect(checkStaticSite(root)).resolves.toEqual({ valid: true, issues: [] });
+
+      await writeFile(join(root, 'broken.html'), page('<a href="/khong-ton-tai.html">Lỗi</a>', '<meta name="description" content="fixture"><meta name="viewport" content="width=device-width"><link rel="canonical" href="https://thienuy.edu.vn/broken.html">'));
+      const brokenResult = await checkStaticSite(root);
+      expect(brokenResult.issues).toEqual(expect.arrayContaining([
+        expect.objectContaining({ code: 'LOCAL_REFERENCE_MISSING', path: 'broken.html' }),
+      ]));
+    });
+  });
 });

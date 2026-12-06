@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{title}} | Thien Uy English Center</title>
+    <meta name="description" content="{{description}}" />
+    <link rel="canonical" href="{{canonical}}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:site_name" content="Thien Uy English Center" />
+    <meta property="og:title" content="{{title}}" />
+    <meta property="og:description" content="{{description}}" />
+    <meta property="og:url" content="{{canonical}}" />
+    <link rel="icon" type="image/png" href="/images/logo.png" />
+    <link rel="alternate" type="application/rss+xml" title="Tin tức Thien Uy English Center" href="/rss.xml" />
+    <link rel="stylesheet" href="{{cssUrl}}" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Bỏ qua và tới nội dung chính</a>
+
+    <header class="site-header" id="top">
+      <div class="wrap header-inner">
+        <a class="brand" href="/" aria-label="Thien Uy English Center - Trang chủ">
+          <img src="/images/logo.png" alt="" width="44" height="44" class="brand-logo" />
+          <span class="brand-text">
+            <strong>THIEN UY ENGLISH CENTER</strong>
+            <em>thienuy.edu.vn</em>
+          </span>
+        </a>
+        <nav class="main-nav" id="main-nav" aria-label="Điều hướng chính">
+          <a href="/about.html">Giới thiệu</a>
+          <a href="/courses.html">Khóa học</a>
+          <a href="/learning-path.html">Lộ trình</a>
+          <a href="/achievements.html">Thành tích</a>
+          <a href="/tin-tuc/" aria-current="page">Tin tức</a>
+          <a href="/contact.html">Liên hệ</a>
+        </nav>
+        <div class="header-cta">
+          <a class="btn btn-ghost" href="tel:0866169569">0866 169 569</a>
+          <a class="btn btn-accent" href="/#register">Kiểm tra trình độ miễn phí</a>
+        </div>
+        <button class="nav-toggle" type="button" aria-label="Mở menu" aria-expanded="false" aria-controls="main-nav">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </header>
+
+    <main class="news-main" id="main">
+      <div class="wrap">
+        <nav class="news-breadcrumb" aria-label="Đường dẫn">
+          <a href="/">Trang chủ</a>
+          <span aria-hidden="true">/</span>
+          <span>Tin tức</span>
+        </nav>
+
+        <section class="news-hero">
+          <h1>{{title}}</h1>
+          <p>{{description}}</p>
+        </section>
+
+        <nav class="news-tabs" aria-label="Danh mục bài viết">
+          {{&categoryNavHtml}}
+        </nav>
+
+        <section aria-label="Danh sách bài viết">
+          <div class="news-grid">
+            {{&cardsHtml}}
+          </div>
+          {{&paginationHtml}}
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-grid">
+        <div class="foot-brand">
+          <div class="foot-logo">
+            <img src="/images/logo.png" alt="" width="42" height="42" class="foot-logo-img" />
+            <span class="foot-name">THIEN UY ENGLISH CENTER</span>
+          </div>
+          <p class="foot-tag">Tiếng Anh vững vàng, tương lai tươi sáng.</p>
+          <div class="socials" aria-label="Mạng xã hội">
+            <a href="https://www.facebook.com/anhngunancyanphu?locale=vi_VN" target="_blank" rel="noopener noreferrer" aria-label="Facebook của trung tâm">FB</a>
+            <a href="https://zalo.me/1175234011658712481" target="_blank" rel="noopener noreferrer" aria-label="Zalo của trung tâm">
+              <img src="/images/zalo-icon.png" alt="" width="18" height="18" />
+            </a>
+          </div>
+        </div>
+
+        <nav class="foot-col" aria-label="Khám phá website">
+          <h3>Khám phá</h3>
+          <div class="foot-links">
+            <a href="/about.html">Giới thiệu</a>
+            <a href="/teachers.html">Đội ngũ giáo viên</a>
+            <a href="/courses.html">Khóa học</a>
+            <a href="/learning-path.html">Lộ trình học</a>
+            <a href="/achievements.html">Thành tích</a>
+            <a href="/tin-tuc/hoat-dong/">Hoạt động</a>
+            <a href="/tin-tuc/kien-thuc/">Kiến thức</a>
+            <a href="/faq.html">Hỏi đáp</a>
+          </div>
+        </nav>
+
+        <div class="foot-col foot-col--contact">
+          <h3>Liên hệ</h3>
+          <p><a class="foot-highlight" href="tel:0866169569">0866 169 569</a></p>
+          <p><a href="mailto:thienuy@gmail.com">thienuy@gmail.com</a></p>
+          <p>Đường Nguyễn Văn Trỗi, An Phú, Hồ Chí Minh 75256</p>
+          <p>Thứ Hai đến Chủ Nhật, 08:00-19:30</p>
+          <p><a class="foot-highlight" href="/contact.html">Bản đồ và đăng ký</a></p>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <div class="wrap">© 2026 Thien Uy English Center. All rights reserved.</div>
+      </div>
+    </footer>
+
+    <script src="{{jsUrl}}" defer></script>
+  </body>
+</html>
