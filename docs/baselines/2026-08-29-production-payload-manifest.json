@@ -18,8 +18,8 @@
     },
     {
       "path": "_templates/assets/news.js",
-      "bytes": 2211,
-      "sha256": "dca865fef0f56da50192988702ca445eecb193537399da3654dda19a5f887120"
+      "bytes": 2181,
+      "sha256": "8cfaf940fb2857eba08bf15f1a50db9d7253512a3b9603537410674d791ce1e8"
     },
     {
       "path": "_templates/card.html",
@@ -33,13 +33,13 @@
     },
     {
       "path": "_templates/list.html",
-      "bytes": 5172,
-      "sha256": "4b6455774f52c4ba8fbc815290b8b74570b8eb691ef401859b2926de4454756b"
+      "bytes": 5169,
+      "sha256": "b7cbc09901740232060afa20251d3d84c92a9ee27fcddc28d6ae8aebad90187c"
     },
     {
       "path": "_templates/post.html",
-      "bytes": 6873,
-      "sha256": "6871564edfe6299de58844d6c1b19fc96909fccae75b027c8508b16dfb32478a"
+      "bytes": 6870,
+      "sha256": "978eda0cf7a1f1d2fa191d6daedf740ea0bf3c33f512a91336289f0331f4e618"
     },
     {
       "path": "about.html",

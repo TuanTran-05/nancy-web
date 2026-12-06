@@ -1,8 +1,8 @@
 (() => {
   const LEGACY_KNOWLEDGE_HASHES = Object.freeze({
-    '#cambridge': '/tin-tuc/kien-thuc/cambridge-theo-khoi-lop-hay-nang-luc/',
-    '#placement': '/tin-tuc/kien-thuc/chuan-bi-cho-buoi-kiem-tra-trinh-do/',
-    '#progress': '/tin-tuc/kien-thuc/ba-dau-hieu-con-dang-tien-bo/',
+    '#cambridge': '/tin-tuc/cambridge-theo-khoi-lop-hay-nang-luc/',
+    '#placement': '/tin-tuc/chuan-bi-cho-buoi-kiem-tra-trinh-do/',
+    '#progress': '/tin-tuc/ba-dau-hieu-con-dang-tien-bo/',
   });
 
   function redirectLegacyKnowledgeHash() {
