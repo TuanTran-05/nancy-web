@@ -7,7 +7,7 @@ import { isDeepStrictEqual } from 'node:util';
 
 export const SEED_ALIAS = 'website-production-seed';
 export const CANDIDATE_ALIAS = 'website-candidate';
-export const DEFAULT_TESTED_SOURCE_SHA = '42befdcc5577485872ff5042bc1d330f007dbf9a';
+export const DEFAULT_TESTED_SOURCE_SHA = '708aefc1dcca2858fd2339a7b3a618beb185f809';
 
 const REPOSITORY_NAME = 'thienuy-website';
 const MANIFEST_RELATIVE_PATH = 'docs/baselines/2026-08-29-production-payload-manifest.json';

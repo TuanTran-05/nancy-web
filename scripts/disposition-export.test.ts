@@ -29,7 +29,7 @@ const seedPath = fileURLToPath(
 const manifestPath = fileURLToPath(
   new URL('../docs/baselines/2026-08-29-production-payload-manifest.json', import.meta.url),
 );
-const testedSourceSha = '42befdcc5577485872ff5042bc1d330f007dbf9a';
+const testedSourceSha = '708aefc1dcca2858fd2339a7b3a618beb185f809';
 const seedAlias = 'website-production-seed';
 const candidateAlias = 'website-candidate';
 const platformImporterPath = process.env.EDUTRACK_PLATFORM_ROOT
@@ -52,7 +52,7 @@ describe('canonical website candidate', () => {
     expect(candidate).toMatchObject({
       schemaVersion: 1,
       sourceGitSha: testedSourceSha,
-      sourceTreeSha: 'a3261c5a62fede21d78d12b3d7de1cf18fc2e8de',
+      sourceTreeSha: '9b0ca8da7c48beceda10dc3fb0bc854415d0b90c',
       nodeVersion: process.version,
       packageLockSha256: digest(await readFile(`${repositoryRoot}/package-lock.json`)),
       releaseManifestSha256: digest(await readFile(manifestPath)),
