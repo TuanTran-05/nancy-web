@@ -52,7 +52,7 @@ describe('canonical website candidate', () => {
     expect(candidate).toMatchObject({
       schemaVersion: 1,
       sourceGitSha: testedSourceSha,
-      sourceTreeSha: 'a3261c5a62fede21d78d12b3d7de1cf18fc2e8de',
+      sourceTreeSha: '04410fc1e16101f7b3fb3e4006cf4cc96c07445d',
       nodeVersion: process.version,
       packageLockSha256: digest(await readFile(`${repositoryRoot}/package-lock.json`)),
       releaseManifestSha256: digest(await readFile(manifestPath)),
