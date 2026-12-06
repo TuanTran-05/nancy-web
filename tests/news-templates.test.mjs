@@ -96,6 +96,20 @@ test('all news templates and assets exist and satisfy placeholder and CSP contra
   assert.match(page410, /href="\/tin-tuc\/"/);
 });
 
+test('post.html CTA box links to /contact.html and Zalo OA', async () => {
+  const postHtml = await readFile(join(TEMPLATES_DIR, 'post.html'), 'utf8');
+  const ctaMatch = postHtml.match(/<aside\b[^>]*class="[^"]*\bnews-cta-box\b[^"]*"[^>]*>[\s\S]*?<\/aside>/);
+  assert.ok(ctaMatch, 'post.html must contain aside.news-cta-box');
+  const ctaHtml = ctaMatch[0];
+  assert.match(ctaHtml, /<a\b[^>]*href="\/contact\.html"[^>]*>\s*Đăng ký tư vấn\s*<\/a>/);
+  assert.match(
+    ctaHtml,
+    /<a\b[^>]*href="https:\/\/zalo\.me\/1175234011658712481"[^>]*>\s*Nhắn Zalo\s*<\/a>/,
+  );
+  const footerMatch = postHtml.match(/<footer\b[\s\S]*?<\/footer>/);
+  assert.ok(footerMatch && footerMatch[0].includes('https://zalo.me/1175234011658712481'));
+});
+
 test('latest-fragment.html only uses classes defined in site/styles.css and contains no scripts', async () => {
   const [fragmentHtml, stylesCss] = await Promise.all([
     readFile(join(TEMPLATES_DIR, 'latest-fragment.html'), 'utf8'),

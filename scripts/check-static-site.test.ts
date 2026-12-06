@@ -22,7 +22,11 @@ function page(body: string, head = '') {
 }
 
 async function writeValidMetadata(root: string) {
-  await writeFile(join(root, 'robots.txt'), 'User-agent: *\nSitemap: https://thienuy.edu.vn/sitemap.xml\n');
+  await writeFile(join(root, 'robots.txt'), [
+    'User-agent: *',
+    'Sitemap: https://thienuy.edu.vn/sitemap.xml',
+    'Sitemap: https://thienuy.edu.vn/sitemap-posts.xml',
+  ].join('\n'));
   await writeFile(join(root, 'sitemap.xml'), '<?xml version="1.0"?><urlset><url><loc>https://thienuy.edu.vn/</loc></url></urlset>');
 }
 
@@ -271,6 +275,24 @@ describe('static site integrity check', () => {
 
       expect(result.issues).toEqual(expect.arrayContaining([
         expect.objectContaining({ code: 'ROBOTS_SITEMAP_INVALID' }),
+      ]));
+    });
+  });
+
+  it('rejects robots.txt when sitemap-posts.xml is missing (requires exactly 2 sitemaps)', async () => {
+    await fixture(async (root) => {
+      await writeFile(join(root, 'index.html'), page('<main id="main"></main>', '<meta name="description" content="fixture"><meta name="viewport" content="width=device-width"><link rel="canonical" href="https://thienuy.edu.vn/">'));
+      await writeFile(join(root, 'robots.txt'), [
+        'User-agent: *',
+        'Sitemap: https://thienuy.edu.vn/sitemap.xml',
+      ].join('\n'));
+      await writeFile(join(root, 'sitemap.xml'), '<?xml version="1.0"?><urlset><url><loc>https://thienuy.edu.vn/</loc></url></urlset>');
+
+      const result = await checkStaticSite(root);
+
+      expect(result.valid).toBe(false);
+      expect(result.issues).toEqual(expect.arrayContaining([
+        expect.objectContaining({ code: 'ROBOTS_SITEMAP_INVALID', path: 'robots.txt' }),
       ]));
     });
   });

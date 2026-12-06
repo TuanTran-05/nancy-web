@@ -224,11 +224,11 @@ function validateRobotsAndSitemap(files, issues) {
     : [];
   const sitemapUrls = sitemapDirectives.map((line) => line.replace(/^\s*sitemap\s*:/i, '').trim().toLowerCase());
   const uniqueUrls = new Set(sitemapUrls);
-  const hasPrimarySitemap = uniqueUrls.has(`${CANONICAL_ORIGIN}/sitemap.xml`);
+  const hasAllCanonicalSitemaps = [...ALLOWED_ROBOTS_SITEMAPS].every((url) => uniqueUrls.has(url));
   const allAllowed = sitemapUrls.every((url) => ALLOWED_ROBOTS_SITEMAPS.has(url));
-  const noDuplicates = uniqueUrls.size === sitemapUrls.length;
-  if (!hasPrimarySitemap || !allAllowed || !noDuplicates) {
-    issue(issues, 'ROBOTS_SITEMAP_INVALID', 'robots.txt', 'robots.txt must publish the HTTPS canonical sitemap');
+  const exactTwo = sitemapUrls.length === ALLOWED_ROBOTS_SITEMAPS.size && uniqueUrls.size === ALLOWED_ROBOTS_SITEMAPS.size;
+  if (!hasAllCanonicalSitemaps || !allAllowed || !exactTwo) {
+    issue(issues, 'ROBOTS_SITEMAP_INVALID', 'robots.txt', 'robots.txt must publish both HTTPS canonical sitemaps');
   }
   const sitemap = files.get('sitemap.xml')?.content;
   if (!sitemap) {
