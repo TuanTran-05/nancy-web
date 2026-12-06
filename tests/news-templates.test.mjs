@@ -215,3 +215,43 @@ test('rendered templates pass html-validate cleanly', async () => {
     );
   }
 });
+
+test('all static site pages link Tin tức -> /tin-tuc/ and Kiến thức -> /tin-tuc/kien-thuc/, and nginx configures 301 for /knowledge.html', async () => {
+  const staticPages = [
+    'index.html',
+    'about.html',
+    'courses.html',
+    'course.html',
+    'learning-path.html',
+    'achievements.html',
+    'activities.html',
+    'knowledge.html',
+    'teachers.html',
+    'faq.html',
+    'contact.html',
+  ];
+
+  for (const name of staticPages) {
+    const html = await readFile(join(SITE_DIR, name), 'utf8');
+    const navMatch = html.match(/<nav class="main-nav"[\s\S]*?<\/nav>/);
+    assert.ok(navMatch, `${name}: missing main-nav`);
+    assert.match(navMatch[0], /<a href="\/tin-tuc\/">Tin tức<\/a>/, `${name}: main-nav missing Tin tức`);
+    assert.match(
+      html,
+      /<a\b[^>]*href="\/tin-tuc\/kien-thuc\/"[^>]*>Kiến thức<\/a>/,
+      `${name}: missing Kiến thức -> /tin-tuc/kien-thuc/`,
+    );
+    assert.doesNotMatch(html, /href="knowledge\.html"/, `${name}: still links to legacy knowledge.html`);
+  }
+
+  const sitemapXml = await readFile(join(SITE_DIR, 'sitemap.xml'), 'utf8');
+  assert.match(sitemapXml, /<loc>https:\/\/thienuy\.edu\.vn\/tin-tuc\/<\/loc>/);
+  assert.doesNotMatch(sitemapXml, /knowledge\.html/, 'site/sitemap.xml must not list legacy knowledge.html');
+
+  const vhost = await readFile(join(REPO_ROOT, 'deploy', 'nginx', 'thienuy-website.conf'), 'utf8');
+  assert.match(
+    vhost,
+    /location\s*=\s*\/knowledge\.html\s*\{[\s\S]*?return\s+301\s+\/tin-tuc\/kien-thuc\/;[\s\S]*?\}/,
+    'nginx vhost must configure 301 redirect from /knowledge.html to /tin-tuc/kien-thuc/',
+  );
+});

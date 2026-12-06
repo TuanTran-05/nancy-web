@@ -43,23 +43,23 @@
     },
     {
       "path": "about.html",
-      "bytes": 31240,
-      "sha256": "48af55c3963240cf641085307531c981516871802dc5a3b1545d34373a422132"
+      "bytes": 31289,
+      "sha256": "88fc258bcd2c7597ca8673d19bf224a9059c5a93aaf8832d34e54cb84ccb3085"
     },
     {
       "path": "achievements.html",
-      "bytes": 31284,
-      "sha256": "a45037c6a99ef9133c4144564e2d256de23bf30439be6a9bf1bb17254659fcc1"
+      "bytes": 31333,
+      "sha256": "0030a81555713e0b41271d55f6934b03f9e5e82d783e38af4a6e435962e3ec98"
     },
     {
       "path": "activities.html",
-      "bytes": 30657,
-      "sha256": "cf9a3b5628702c89b24cbf1056907420dc5e80f676a77a49a9b67f4027593443"
+      "bytes": 30706,
+      "sha256": "729023767e67e6f7302ab431f9ef5d3696a7dfd01e35c97ec5bbb633f02a1195"
     },
     {
       "path": "contact.html",
-      "bytes": 30133,
-      "sha256": "25af89edeeb81a5b6a31925e1bfd7d07431c9b427337476fa1eccb0c22d10d02"
+      "bytes": 30182,
+      "sha256": "4ff5c963dbf5197436b35087873aaf2264052eb2c53baa9b6f460f420c21d4dc"
     },
     {
       "path": "course-detail.js",
@@ -68,18 +68,18 @@
     },
     {
       "path": "course.html",
-      "bytes": 24447,
-      "sha256": "440006befda507288bf4b13916696210622e7a9bf0365663bc613c43ae5fa57a"
+      "bytes": 24496,
+      "sha256": "a45ad66dd9243688355c1ff8aab7054772a933a03b95dddafc53f9f00401942a"
     },
     {
       "path": "courses.html",
-      "bytes": 51072,
-      "sha256": "6c7285b7ec3dd9aedfed2c64da48695d25592881408a6d6f536fa5c4aa1ac5a3"
+      "bytes": 51121,
+      "sha256": "15ef46a5589efdce8e913e0577ced21be9c5e14c07b35e1c836e6e46b94306f5"
     },
     {
       "path": "faq.html",
-      "bytes": 22518,
-      "sha256": "a6aad3b86dddc7a0b7c5b558ef6b6b4981084319e25337064d817f7677d0c84e"
+      "bytes": 22567,
+      "sha256": "53d6e53b817c877ee1a084d160b7bbe33112674b6daeafa0e1fe0cc0c7238b9b"
     },
     {
       "path": "fonts/baloo2-latin.woff2",
@@ -608,18 +608,18 @@
     },
     {
       "path": "index.html",
-      "bytes": 44985,
-      "sha256": "e4d88f0878e4156ce7c1eae77684f07618bf7d191493801cf363715ca6125fb7"
+      "bytes": 45034,
+      "sha256": "8b9e31e83afd04944b437b8ee10d873ef1ca07c4f76cc78fa64462dc55b8c819"
     },
     {
       "path": "knowledge.html",
-      "bytes": 27380,
-      "sha256": "2f58810618f9bac2f68e576e77cd5df5d2bad97d7d9ae9dca653eefb1c64233f"
+      "bytes": 27429,
+      "sha256": "ab662a48627d79644ab71c4cfc2d032513a2f48147e7c9faa952a1a5d1715503"
     },
     {
       "path": "learning-path.html",
-      "bytes": 27177,
-      "sha256": "eaca22cf22d6e323ea9f33ec68482cb2d02a122591765f83e221044ee094cdab"
+      "bytes": 27226,
+      "sha256": "b07da3fe0499eac9074973dfaef7b36f414d65dedb2bb047e16d5e58c722394d"
     },
     {
       "path": "pages.css",
@@ -653,8 +653,8 @@
     },
     {
       "path": "sitemap.xml",
-      "bytes": 856,
-      "sha256": "b7e58bdef799d915a4a928eb9d23116b33eb862df3c070a0559df140bd7d939c"
+      "bytes": 850,
+      "sha256": "25b4d58bbfe25c89435b17b00407106b96e78d18ddede102a6eee80aebd88287"
     },
     {
       "path": "styles.css",
@@ -663,8 +663,8 @@
     },
     {
       "path": "teachers.html",
-      "bytes": 22265,
-      "sha256": "30ba34a0ad28e4e6ba7d5710373c6440d78bdd3dc763efe320a67f41003d6c04"
+      "bytes": 22314,
+      "sha256": "cef068318d8d6dade72de14dbf6582f9d78f422ff0ed50060de06c3e28717a3e"
     },
     {
       "path": "telemetry.js",
